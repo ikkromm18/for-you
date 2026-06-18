@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sebuah proposal perjalanan untuk seseorang yang membuatku berhenti mencari." />
+  <title>Keputusan Sebelum Senja di Hutan Bunga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Nunito:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --pink-50:  #fff0f6;
+      --pink-100: #ffe0ee;
+      --pink-200: #ffc0d9;
+      --pink-300: #ff8fb5;
+      --pink-400: #ff6699;
+      --pink-500: #e83e75;
+      --pink-600: #c2185b;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --blush:    #f9d4df;
+      --cream:    #fff8f3;
+      --gold:     #d4a05a;
+      --gold-lt:  #f5e0b7;
+      --dark:     #2a1a22;
+      --text:     #4a2f3a;
+      --muted:    #8a6070;
+      --glass-bg: rgba(255,255,255,0.18);
+      --glass-border: rgba(255,255,255,0.4);
+      --shadow-pink: rgba(232, 62, 117, 0.18);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.9;
+    }
+
+    /* ===== FLORAL ORNAMENTS ===== */
+    .floral-corner {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .floral-corner svg { display: block; }
+    .floral-tl { top: -10px; left: -10px; }
+    .floral-tr { top: -10px; right: -10px; transform: scaleX(-1); }
+    .floral-bl { bottom: -10px; left: -10px; transform: scaleY(-1); }
+    .floral-br { bottom: -10px; right: -10px; transform: scale(-1); }
+    .floral-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 28px 0;
+      font-size: 22px;
+      letter-spacing: 4px;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+    .floral-divider.visible { opacity: 1; }
+    .floral-side {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.18;
+      font-size: 100px;
+      line-height: 1;
+    }
+    .floral-side-l { left: -10px; top: 50%; transform: translateY(-50%) rotate(-15deg); }
+    .floral-side-r { right: -10px; top: 50%; transform: translateY(-50%) rotate(15deg); }
+    @media (max-width: 768px) { .floral-side { font-size: 60px; opacity: 0.12; } }
+    .bloom {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      font-size: 28px;
+      animation: bloomFloat ease-in-out infinite;
+      opacity: 0.55;
+    }
+    @keyframes bloomFloat {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-12px) rotate(8deg); }
+    }
+
+    /* ===== FLOATING PETALS ===== */
+    #petal-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -60px;
+      width: 16px;
+      height: 16px;
+      background: radial-gradient(ellipse at 40% 30%, #ffb3cc 0%, #ff6699 60%, #e83e75 100%);
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: petalFall linear infinite;
+      will-change: transform, opacity;
+      transform-origin: center;
+    }
+    @keyframes petalFall {
+      0%   { transform: translateY(0) rotate(0deg) scale(1);   opacity: 0; }
+      10%  { opacity: 0.8; }
+      80%  { opacity: 0.6; }
+      100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+    }
+
+    /* ===== MUSIC PLAYER ===== */
+    #music-btn {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 1000;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--shadow-pink), 0 0 0 0 rgba(232,62,117,0.4);
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #music-btn:hover { transform: scale(1.1); }
+    #music-btn.playing {
+      animation: musicPulse 2s ease-in-out infinite;
+    }
+    @keyframes musicPulse {
+      0%,100% { box-shadow: 0 4px 20px var(--shadow-pink), 0 0 0 0 rgba(232,62,117,0.4); }
+      50%      { box-shadow: 0 4px 20px var(--shadow-pink), 0 0 0 14px rgba(232,62,117,0); }
+    }
+
+    /* ===== SCROLL PROGRESS ===== */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-300), var(--pink-500), var(--gold));
+      z-index: 1001;
+      transition: width 0.1s linear;
+    }
+
+    /* ===== SECTION BASE ===== */
+    section {
+      min-height: 100vh;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .container {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ===== SECTION LABEL ===== */
+    .section-label {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--pink-500);
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .section-label.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== HEADINGS ===== */
+    h2.section-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.2;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s;
+    }
+    h2.section-title.visible { opacity: 1; transform: translateY(0); }
+
+    .body-text {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      color: var(--text);
+      line-height: 1.95;
+      font-weight: 400;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+    }
+    .body-text.visible { opacity: 1; transform: translateY(0); }
+
+    .highlight { color: var(--pink-500); font-style: italic; }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 32px 0;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+    .divider.visible { opacity: 1; }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--pink-200), transparent); }
+    .divider-icon { font-size: 18px; color: var(--pink-400); }
+
+    /* ===== GLASS CARD ===== */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 8px 40px rgba(232, 62, 117, 0.08);
+    }
+
+    /* ===== ANIMATE ON SCROLL ===== */
+    .anim-fade {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .anim-fade.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== SECTION 1: HERO ===== */
+    #hero {
+      min-height: 100vh;
+      background-image: url('/hero_forest.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding: 0;
+      text-align: center;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(42,26,34,0.35) 0%,
+        rgba(200,80,120,0.2) 40%,
+        rgba(42,26,34,0.7) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 40px 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 100px;
+      padding: 8px 24px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 32px;
+      animation: fadeDown 1s ease 0.3s both;
+    }
+    .hero-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.4rem, 9vw, 5rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 4px 30px rgba(0,0,0,0.4);
+      margin-bottom: 24px;
+      animation: fadeUp 1s ease 0.5s both;
+    }
+    .hero-subtitle {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      color: rgba(255,220,235,0.95);
+      font-style: italic;
+      line-height: 1.7;
+      margin-bottom: 48px;
+      animation: fadeUp 1s ease 0.7s both;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      color: white;
+      padding: 16px 36px;
+      border-radius: 100px;
+      text-decoration: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(232,62,117,0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 1s ease 0.9s both;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(232,62,117,0.5);
+    }
+    .scroll-indicator {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      animation: bounce 2s ease-in-out infinite, fadeUp 1s ease 1.5s both;
+      color: rgba(255,255,255,0.7);
+      font-size: 24px;
+    }
+
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ===== SECTION 2: ABSTRAK ===== */
+    #abstrak { background: linear-gradient(160deg, var(--pink-50) 0%, var(--cream) 60%, var(--rose-100) 100%); }
+    .quote-block {
+      border-left: 3px solid var(--pink-300);
+      padding: 20px 24px;
+      background: rgba(255,182,193,0.12);
+      border-radius: 0 16px 16px 0;
+      margin: 24px 0;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    /* ===== SECTION 3: LATAR BELAKANG ===== */
+    #latar-belakang {
+      background: linear-gradient(160deg, #fff5f8 0%, #ffe8f0 100%);
+    }
+
+    /* ===== SECTION 4: KAPAL ===== */
+    #kapal {
+      background: linear-gradient(160deg, var(--dark) 0%, #3a1a28 100%);
+      color: rgba(255,255,255,0.9);
+    }
+    #kapal .section-label { color: var(--pink-300); }
+    #kapal h2.section-title { color: #ffffff; }
+    #kapal .body-text { color: rgba(255,255,255,0.85); }
+    .emotional-line {
+      font-size: clamp(1.1rem, 3vw, 1.3rem);
+      font-style: italic;
+      color: var(--pink-300);
+      text-align: center;
+      padding: 12px 0;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .emotional-line.visible { opacity: 1; transform: scale(1); }
+    .star-row { text-align: center; font-size: 24px; letter-spacing: 8px; margin: 24px 0; color: var(--gold); }
+
+    /* ===== SECTION 5: MUSIM ===== */
+    #musim {
+      background: linear-gradient(160deg, #1e0e18 0%, #2d1020 100%);
+    }
+    #musim .section-label { color: var(--pink-300); }
+    #musim h2.section-title { color: #fff; }
+    #musim .body-text { color: rgba(255,255,255,0.82); }
+    .timeline-solo {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 32px 0;
+    }
+    .month-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,102,153,0.15);
+      border: 1px solid rgba(255,102,153,0.3);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      color: var(--pink-300);
+      margin: 16px 0 8px;
+      width: fit-content;
+    }
+
+    /* ===== SECTION 6: KESEMPATAN ===== */
+    #kesempatan { background: linear-gradient(160deg, #fff0f5 0%, #ffe4ef 100%); }
+
+    /* ===== SECTION 7: PRAU ===== */
+    #prau {
+      background-image: url('/prau.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    #prau::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(200,80,120,0.4) 0%,
+        rgba(42,26,34,0.65) 100%);
+    }
+    #prau .container { position: relative; z-index: 2; }
+    #prau .section-label { color: var(--gold-lt); }
+    #prau h2.section-title { color: #ffffff; }
+    #prau .body-text { color: rgba(255,240,245,0.9); }
+    .date-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      padding: 10px 22px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      color: rgba(255,255,255,0.95);
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+
+    /* ===== SECTION 8: TEMUAN ===== */
+    #temuan { background: linear-gradient(160deg, var(--pink-50) 0%, var(--cream) 100%); }
+    .finding-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 32px;
+    }
+    @media (min-width: 560px) { .finding-grid { grid-template-columns: 1fr 1fr; } }
+    .finding-card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px 24px;
+      border: 1px solid var(--rose-100);
+      box-shadow: 0 4px 24px rgba(232,62,117,0.07);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px) scale(0.97);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease;
+    }
+    .finding-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 12px 40px rgba(232,62,117,0.14);
+    }
+    .finding-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .finding-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+    .finding-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+    .finding-desc { font-size: 0.92rem; color: var(--muted); line-height: 1.7; }
+    .finding-tag {
+      display: inline-block;
+      background: var(--pink-50);
+      color: var(--pink-500);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ===== SECTION 9: MENGAPA KAMU ===== */
+    #mengapa { background: linear-gradient(160deg, #fff5f8 0%, #ffe0ee 60%, #fff0f5 100%); }
+    .reason-list { display: flex; flex-direction: column; gap: 20px; margin-top: 32px; }
+    .reason-item {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 24px;
+      background: white;
+      border-radius: 18px;
+      border: 1px solid var(--rose-100);
+      box-shadow: 0 4px 20px rgba(232,62,117,0.06);
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease;
+    }
+    .reason-item:hover { box-shadow: 0 8px 32px rgba(232,62,117,0.14); }
+    .reason-item.visible { opacity: 1; transform: translateX(0); }
+    .reason-num {
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-300), var(--pink-500));
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .reason-body h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .reason-body p { font-size: 0.93rem; color: var(--muted); line-height: 1.7; }
+
+    /* ===== SECTION 10: BUNGA YANG PERNAH DIPETIK ===== */
+    #bunga {
+      background: linear-gradient(160deg, var(--dark) 0%, #3d1a28 100%);
+    }
+    #bunga .section-label { color: var(--gold-lt); }
+    #bunga h2.section-title { color: #fff; }
+    #bunga .body-text { color: rgba(255,240,245,0.88); }
+    .elegant-quote {
+      text-align: center;
+      padding: 40px 24px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,102,153,0.1), rgba(212,160,90,0.08));
+      border: 1px solid rgba(255,102,153,0.2);
+      margin: 24px 0;
+    }
+    .elegant-quote p {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+      font-style: italic;
+      color: rgba(255,240,245,0.95);
+      line-height: 1.8;
+    }
+    .elegant-quote .gold-text { color: var(--gold-lt); }
+
+    /* ===== SECTION 11: TIMELINE ===== */
+    #timeline-section { background: linear-gradient(160deg, var(--pink-50) 0%, var(--cream) 100%); }
+    .timeline {
+      position: relative;
+      padding-left: 36px;
+      margin-top: 40px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 12px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--pink-300), var(--pink-200), transparent);
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 36px;
+      opacity: 0;
+      transform: translateX(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .timeline-item.visible { opacity: 1; transform: translateX(0); }
+    .timeline-dot {
+      position: absolute;
+      left: -30px; top: 4px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      border: 3px solid white;
+      box-shadow: 0 0 0 3px var(--pink-200);
+    }
+    .timeline-phase {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--pink-500);
+      margin-bottom: 4px;
+    }
+    .timeline-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .timeline-note { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+    .timeline-footer {
+      margin-top: 32px;
+      padding: 20px 24px;
+      background: rgba(232,62,117,0.05);
+      border: 1px solid var(--rose-200);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.7;
+    }
+
+    /* ===== SECTION 12: KESIMPULAN ===== */
+    #kesimpulan {
+      background: linear-gradient(160deg, #1a0a14 0%, #2e0f20 100%);
+      text-align: center;
+    }
+    #kesimpulan .section-label { color: var(--gold-lt); }
+    #kesimpulan h2.section-title { color: #fff; }
+    #kesimpulan .body-text { color: rgba(255,230,240,0.88); }
+    .love-declaration {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.4rem, 8vw, 4.2rem);
+      font-weight: 700;
+      color: var(--pink-300);
+      text-align: center;
+      margin-top: 40px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .love-declaration.visible { opacity: 1; transform: scale(1); }
+    .heart-big { display: inline-block; animation: heartBeat 1.5s ease-in-out infinite; }
+    @keyframes heartBeat {
+      0%,100% { transform: scale(1); }
+      14%      { transform: scale(1.2); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.15); }
+      56%      { transform: scale(1); }
+    }
+
+    /* ===== SECTION 13: PERSETUJUAN ===== */
+    #persetujuan {
+      background: linear-gradient(160deg, #fff0f6 0%, var(--pink-100) 60%, #fff8f3 100%);
+      text-align: center;
+    }
+    .approval-card {
+      background: white;
+      border-radius: 28px;
+      padding: 48px 32px;
+      box-shadow: 0 20px 80px rgba(232,62,117,0.12);
+      border: 1px solid var(--rose-100);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .approval-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 32px;
+    }
+    .choice-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px;
+      border-radius: 100px;
+      border: 2px solid var(--rose-200);
+      background: white;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      transition: all 0.25s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .choice-btn .radio-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--pink-300);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .choice-btn .radio-dot::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--pink-500);
+      transform: scale(0);
+      transition: transform 0.2s ease;
+    }
+    .choice-btn:hover {
+      border-color: var(--pink-400);
+      background: var(--pink-50);
+      transform: translateY(-2px);
+    }
+    .choice-btn.selected {
+      border-color: var(--pink-500);
+      background: linear-gradient(135deg, var(--pink-50), #fff0f8);
+      box-shadow: 0 4px 20px rgba(232,62,117,0.15);
+    }
+    .choice-btn.selected .radio-dot { border-color: var(--pink-500); background: var(--pink-50); }
+    .choice-btn.selected .radio-dot::after { transform: scale(1); }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      color: white;
+      padding: 18px 40px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      box-shadow: 0 8px 30px rgba(232,62,117,0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(232,62,117,0.45); }
+
+    /* Response message */
+    .response-msg {
+      display: none;
+      text-align: center;
+      padding: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .response-msg.show { display: block; }
+    .response-emoji { font-size: 64px; margin-bottom: 16px; }
+    .response-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--pink-600);
+      margin-bottom: 8px;
+    }
+    .response-text { color: var(--muted); font-style: italic; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      background: var(--dark);
+      color: rgba(255,255,255,0.5);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+    footer .footer-heart { color: var(--pink-400); font-size: 16px; }
+
+    /* ===== PARTICLE STARS for dark sections ===== */
+    .stars-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .star-particle {
+      position: absolute;
+      background: rgba(255,255,255,0.7);
+      border-radius: 50%;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0.2; transform: scale(1); }
+      50%      { opacity: 1;   transform: scale(1.4); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      section { padding: 60px 20px; }
+      .hero-content { padding: 32px 20px; }
+      .approval-card { padding: 32px 20px; }
+      #music-btn { bottom: 16px; right: 16px; width: 48px; height: 48px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Scroll Progress -->
+<div id="scroll-progress"></div>
+
+<!-- Floating Petals Canvas -->
+<div id="petal-canvas"></div>
+
+<!-- Music Button -->
+<button id="music-btn" title="Play/Pause Musik" aria-label="Play or pause background music">🎵</button>
+
+<!-- Background music - local file from public folder -->
+<audio id="bg-music" loop preload="auto">
+  <source src="/Nadhif Basalamah (with Aziz Harun &amp; Aisha Retno) - kota ini tak sama tanpamu (Official Lyric Video) - nadhif basalamah (1).mp3" type="audio/mpeg" />
+</audio>
+
+<!-- ======================================================
+     SECTION 1: HERO
+     ====================================================== -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">✦ Proposal Interaktif ✦</div>
+    <h1 class="hero-title">Keputusan Sebelum Senja<br/>di Hutan Bunga</h1>
+    <p class="hero-subtitle">"Sebuah proposal perjalanan untuk seseorang<br/>yang membuatku berhenti mencari."</p>
+    <a href="#abstrak" class="btn-primary">
+      📖 Mulai Membaca Proposal
+    </a>
+  </div>
+  <div class="scroll-indicator">↓</div>
+</section>
+
+<!-- ======================================================
+     SECTION 2: ABSTRAK
+     ====================================================== -->
+<section id="abstrak">
+  <!-- Ornamen bunga -->
+  <span class="bloom" style="top:6%; left:3%; font-size:38px; animation-duration:6s; animation-delay:0s;">🌸</span>
+  <span class="bloom" style="top:12%; right:5%; font-size:24px; animation-duration:8s; animation-delay:1s;">🌺</span>
+  <span class="bloom" style="bottom:8%; left:8%; font-size:30px; animation-duration:7s; animation-delay:2s;">🌷</span>
+  <span class="bloom" style="bottom:15%; right:4%; font-size:20px; animation-duration:5s; animation-delay:0.5s;">✿</span>
+  <span class="bloom" style="top:40%; left:1%; font-size:18px; animation-duration:9s; animation-delay:3s; opacity:0.3;">🌼</span>
+  <div class="container">
+    <span class="section-label">Section I</span>
+    <h2 class="section-title">Abstrak</h2>
+    <div class="body-text">
+      <p>Di dalam sebuah hutan yang dipenuhi bunga-bunga indah, setiap orang hanya diberi kesempatan untuk memilih satu bunga dan tidak diperkenankan kembali ke belakang.</p>
+      <div class="quote-block anim-fade">
+        Sebagian orang terlalu takut mengambil keputusan karena terus membayangkan bahwa di depan akan ada bunga yang lebih indah. Akibatnya, mereka berjalan tanpa henti hingga keluar dari hutan tanpa membawa apa pun.
+      </div>
+      <p>Proposal ini tidak lahir dari keyakinan bahwa bunga yang dipilih adalah yang paling sempurna.
+
+Ia lahir dari kesadaran bahwa <span class="highlight">tidak semua hal indah harus dicari tanpa akhir.</span>
+
+Sebab pada suatu titik, seseorang perlu berhenti melangkah, menatap satu bunga dengan sepenuh hati, lalu berkata:
+
+"Jika harus pulang hanya dengan satu pilihan, <span class="highlight">maka biarlah pilihan itu adalah kamu."</span></p>
+    </div>
+    <div class="divider anim-fade">
+      <div class="divider-line"></div>
+      <div class="divider-icon">🌸</div>
+      <div class="divider-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 3: LATAR BELAKANG
+     ====================================================== -->
+<section id="latar-belakang">
+  <!-- Ornamen bunga -->
+  <span class="bloom" style="top:5%; right:4%; font-size:42px; animation-duration:7s; animation-delay:0.5s;">🌹</span>
+  <span class="bloom" style="top:20%; left:2%; font-size:26px; animation-duration:6s; animation-delay:1.5s;">🌸</span>
+  <span class="bloom" style="bottom:10%; right:6%; font-size:32px; animation-duration:8s; animation-delay:2s;">🌷</span>
+  <span class="bloom" style="bottom:5%; left:5%; font-size:22px; animation-duration:5.5s; animation-delay:1s;">✾</span>
+  <span class="bloom" style="top:55%; right:2%; font-size:16px; animation-duration:10s; animation-delay:4s; opacity:0.3;">🌺</span>
+  <div class="container">
+    <span class="section-label">Section II</span>
+    <h2 class="section-title">Latar Belakang</h2>
+    <div class="body-text">
+      <p>Sebenarnya, kisah ini tidak dimulai kemarin.</p>
+      <br/>
+      <p>Penulis dan bunga yang dimaksud telah saling mengenal cukup lama. Awalnya hanya sebatas teman, sebagaimana dua orang yang sesekali berpapasan dalam perjalanan masing-masing.</p>
+      <br/>
+      <p>Jika bunga tersebut menyadarinya, sebenarnya penulis telah <span class="highlight">beberapa kali berusaha mendekat sejak lama</span>. Barangkali saat itu waktu masih menyimpan jaraknya sendiri.</p>
+      <br/>
+      <p>Kita beberapa kali berada di langit yang sama, namun tidak pernah benar-benar berada pada musim yang sama.</p>
+      <br/>
+      <p>Penulis sempat mendekat, lalu mundur.</p>
+      <br/>
+      <p>Bukan karena kehilangan alasan, melainkan karena <span class="highlight">keadaan belum menyediakan ruang yang cukup untuk mempertemukan dua langkah yang berbeda arah.</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 4: TENTANG KAPAL YANG PECAH
+     ====================================================== -->
+<section id="kapal">
+  <div class="stars-bg" id="stars-kapal"></div>
+  <!-- Ornamen bunga gelap -->
+  <span class="bloom" style="top:8%; left:3%; font-size:34px; animation-duration:7s; animation-delay:0s; opacity:0.35; filter:brightness(0.7) saturate(0.5);">🌸</span>
+  <span class="bloom" style="top:15%; right:5%; font-size:22px; animation-duration:9s; animation-delay:2s; opacity:0.3; filter:brightness(0.6);">🌷</span>
+  <span class="bloom" style="bottom:12%; right:4%; font-size:30px; animation-duration:6s; animation-delay:1s; opacity:0.3; filter:brightness(0.5);">🌺</span>
+  <span class="bloom" style="bottom:6%; left:6%; font-size:18px; animation-duration:8s; animation-delay:3s; opacity:0.25;">✿</span>
+  <div class="container">
+    <span class="section-label">Section III</span>
+    <h2 class="section-title">Tentang Kapal yang Pecah</h2>
+    <div class="body-text">
+      <p>Pada awal Agustus, penulis mendapatkan tanggung jawab untuk menahkodai sebuah kapal yang sedang mengalami kerusakan.</p>
+      <br/>
+      <p>Sebagai nahkoda, keselamatan kapal dan seluruh awaknya menjadi prioritas utama. Karena itulah penulis memilih profesional terhadap tanggung jawab yang sedang diemban.</p>
+    </div>
+
+    <div class="divider anim-fade" style="--dl-color: rgba(255,102,153,0.3);">
+      <div class="divider-line" style="background: linear-gradient(90deg, transparent, rgba(255,102,153,0.4), transparent);"></div>
+      <div class="divider-icon">⚓</div>
+      <div class="divider-line" style="background: linear-gradient(90deg, transparent, rgba(255,102,153,0.4), transparent);"></div>
+    </div>
+
+    <p class="emotional-line anim-fade">Pada masa itu, ada satu bunga yang sebenarnya menarik perhatian penulis.</p>
+    <br/>
+    <p class="emotional-line anim-fade" style="transition-delay: 0.15s;">Namun penulis tidak memiliki kesempatan untuk meraihnya.</p>
+    <br/>
+    <p class="emotional-line anim-fade" style="transition-delay: 0.3s; color: rgba(255,200,215,0.7); font-size: 1rem;">Dan sebagaimana banyak kisah yang terlambat dimulai, penulis hanya bisa melihat dari kejauhan ketika bunga itu akhirnya dipilih oleh orang lain.
+
+Bukan tanpa sesal.
+
+Namun ada kalanya kita harus menerima bahwa tidak semua hal yang kita sukai hadir pada waktu yang dapat kita miliki.</p>
+
+    <div class="star-row anim-fade">✦ ✦ ✦</div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 5: MUSIM YANG PANJANG
+     ====================================================== -->
+<section id="musim">
+  <div class="stars-bg" id="stars-musim"></div>
+  <!-- Ornamen bunga musim -->
+  <span class="bloom" style="top:10%; right:4%; font-size:38px; animation-duration:8s; animation-delay:1s; opacity:0.3; filter:brightness(0.5) saturate(0.4);">🍂</span>
+  <span class="bloom" style="top:25%; left:2%; font-size:24px; animation-duration:7s; animation-delay:0s; opacity:0.25;">🌸</span>
+  <span class="bloom" style="bottom:8%; left:5%; font-size:28px; animation-duration:6s; animation-delay:2s; opacity:0.25; filter:brightness(0.5);">🌷</span>
+  <span class="bloom" style="bottom:18%; right:3%; font-size:16px; animation-duration:10s; animation-delay:3s; opacity:0.2;">✿</span>
+  <div class="container">
+    <span class="section-label">Section IV</span>
+    <h2 class="section-title">Musim yang Panjang</h2>
+    <div class="body-text">
+      <div class="month-badge anim-fade">🍂 Agustus — Desember</div>
+      <br/>
+      <p>Ketika banyak awak kapal berjalan bersama bunga pilihan mereka masing-masing, penulis berjalan sendiri.</p>
+      <br/>
+      <p>Tidak ada bunga yang menemani perjalanan tersebut.</p>
+      <br/>
+      <p>Yang ada hanyalah keyakinan untuk tetap menyelesaikan tugas — <span class="highlight" style="color: var(--pink-300);">bukan demi siapa pun, melainkan demi diri penulis sendiri.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 6: KESEMPATAN YANG TAK DIKETAHUI JALANNYA
+     ====================================================== -->
+<section id="kesempatan">
+  <!-- Ornamen bunga -->
+  <span class="bloom" style="top:7%; left:2%; font-size:36px; animation-duration:7s; animation-delay:0.5s;">🌸</span>
+  <span class="bloom" style="top:18%; right:3%; font-size:26px; animation-duration:5s; animation-delay:1.5s;">🌺</span>
+  <span class="bloom" style="bottom:10%; right:5%; font-size:40px; animation-duration:8s; animation-delay:0s;">🌹</span>
+  <span class="bloom" style="bottom:20%; left:4%; font-size:18px; animation-duration:6.5s; animation-delay:2s;">🌷</span>
+  <span class="bloom" style="top:50%; right:1%; font-size:14px; animation-duration:11s; animation-delay:4s; opacity:0.3;">✾</span>
+  <div class="container">
+    <span class="section-label">Section V</span>
+    <h2 class="section-title">Kesempatan yang Tak Diketahui Jalannya</h2>
+    <div class="body-text">
+      <p>Waktu berlalu.</p>
+      <br/>
+      <p>Hingga suatu hari penulis mendengar bahwa bunga tersebut tidak lagi berada di tangan orang yang pernah memilihnya.</p>
+      <br/>
+      <div class="quote-block anim-fade">
+        Saat itu penulis melihat adanya kesempatan.<br/>
+        Namun kesempatan tanpa jalan hanyalah harapan yang menggantung.
+      </div>
+      <p>Penulis masih belum menemukan cara untuk menggapainya.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 7: PENDAKIAN PRAU
+     ====================================================== -->
+<section id="prau">
+  <div class="container">
+    <div class="date-stamp anim-fade">📅 30–31 Mei 2026</div>
+    <span class="section-label">Section VI</span>
+    <h2 class="section-title">Mendaki Gunung</h2>
+    <div class="body-text">
+      <p>Pada akhir Mei, semesta seolah membuka jalan yang selama ini tidak ditemukan.</p>
+      <br/>
+      <p>Sebuah perjalanan menuju puncak mempertemukan kembali antara penulis dan bunga yang dimaksud.</p>
+      <br/>
+      <p>Di bawah langit yang perlahan berubah warna, percakapan demi percakapan mengalir tanpa direncanakan.</p>
+      <br/>
+      <p>Aneh rasanya, seseorang yang telah lama kukenal justru terasa jauh lebih dekat setelah beberapa jam berbagi langkah.</p>
+      <br/>
+      <p>Di antara dinginnya malam dan panjangnya perjalanan, aku menemukan sesuatu yang tidak kutemukan pada banyak orang:
+
+rasa nyaman untuk menjadi diri sendiri.</p>
+      <br/>
+      <p>Namun ada satu hal yang paling menarik perhatian penulis:</p>
+      <br/>
+      <p style="font-style: italic; font-size: 1.1rem; color: rgba(255,220,235,0.95);">
+        <span class="highlight" style="color: var(--gold-lt);">"Ternyata bunga tersebut mempunyai beberapa pandangan yang sama dengan penulis."</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ======================================================
+     SECTION 9: MENGAPA KAMU?
+     ====================================================== -->
+<section id="mengapa">
+  <!-- Ornamen bunga mengapa -->
+  <span class="bloom" style="top:4%; right:3%; font-size:46px; animation-duration:7s; animation-delay:0s;">🌹</span>
+  <span class="bloom" style="top:15%; left:1%; font-size:28px; animation-duration:8s; animation-delay:1.5s;">🌸</span>
+  <span class="bloom" style="bottom:6%; right:2%; font-size:34px; animation-duration:6s; animation-delay:0.5s;">🌺</span>
+  <span class="bloom" style="bottom:18%; left:5%; font-size:22px; animation-duration:5s; animation-delay:2s;">🌷</span>
+  <span class="bloom" style="top:50%; right:0%; font-size:16px; animation-duration:10s; animation-delay:3.5s; opacity:0.3;">✾</span>
+  <div class="container">
+    <span class="section-label">Section VII — Bagian Terpenting</span>
+    <h2 class="section-title">Mengapa Kamu?</h2>
+    <!-- <p class="body-text">Dari seluruh isi proposal ini, bagian inilah yang paling jujur.</p> -->
+
+    <div class="reason-list">
+      <div class="reason-item" style="transition-delay: 0s;">
+        <div class="reason-num">I</div>
+        <div class="reason-body">
+          <h3>Karena Aku Bisa Menjadi Diriku Sendiri</h3>
+          <p>Bersamamu, penulis tidak perlu berpura-pura menjadi siapa pun.</p>
+        </div>
+      </div>
+      <div class="reason-item" style="transition-delay: 0.1s;">
+        <div class="reason-num">II</div>
+        <div class="reason-body">
+          <h3>Karena Kehadiranmu Tidak Melelahkan</h3>
+          <p>Ada orang yang membuat kita berdebar.
+
+Ada pula orang yang membuat kita tenang.
+
+Dan jika aku diminta memilih tempat untuk pulang setelah perjalanan yang panjang, aku akan memilih ketenangan itu.</p>
+        </div>
+      </div>
+      <div class="reason-item" style="transition-delay: 0.2s;">
+        <div class="reason-num">III</div>
+        <div class="reason-body">
+          <h3>Karena Kita Bisa Berkompromi</h3>
+          <p>Hubungan yang panjang tidak dibangun oleh dua orang yang selalu sepakat, tetapi oleh dua orang yang mau mencari titik temu.</p>
+        </div>
+      </div>
+      <div class="reason-item" style="transition-delay: 0.3s;">
+        <div class="reason-num">IV</div>
+        <div class="reason-body">
+          <h3>Karena Komunikasi yang Nyambung</h3>
+          <p>Percakapan tidak pernah terasa sebagai kewajiban. Selalu ada ruang untuk saling mendengar dan dipahami.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 10: TENTANG BUNGA YANG PERNAH DIPETIK
+     ====================================================== -->
+<section id="bunga">
+  <div class="stars-bg" id="stars-bunga"></div>
+  <!-- Ornamen bunga gelap -->
+  <span class="bloom" style="top:8%; left:2%; font-size:40px; animation-duration:7s; animation-delay:0s; opacity:0.4; filter:brightness(0.6) saturate(0.6);">🌷</span>
+  <span class="bloom" style="top:20%; right:4%; font-size:26px; animation-duration:9s; animation-delay:2s; opacity:0.35; filter:brightness(0.5);">🌸</span>
+  <span class="bloom" style="bottom:10%; right:3%; font-size:36px; animation-duration:6s; animation-delay:1s; opacity:0.35; filter:brightness(0.6);">🌹</span>
+  <span class="bloom" style="bottom:5%; left:6%; font-size:20px; animation-duration:8s; animation-delay:3s; opacity:0.3;">✿</span>
+  <div class="container">
+    <span class="section-label">Section VIII</span>
+    <h2 class="section-title">Tentang Bunga yang Pernah Dipetik</h2>
+
+    <div class="elegant-quote anim-fade">
+      <p>Sebagian orang mungkin menganggap bunga yang pernah dipetik<br/>tidak lagi seindah sebelumnya.</p>
+    </div>
+
+    <div class="body-text">
+      <p>Penulis tidak demikian.</p>
+      <br/>
+      <p>Nilai sebuah bunga tidak ditentukan oleh siapa yang pernah memegangnya.</p>
+      <br/>
+      <div class="elegant-quote anim-fade" style="background: linear-gradient(135deg, rgba(212,160,90,0.1), rgba(255,102,153,0.08));">
+        <p class="gold-text">Sebab keindahan tidak pernah berkurang hanya karena seseorang pernah mengaguminya lebih dulu.
+
+Mawar tetaplah mawar, meski pernah singgah di taman yang berbeda.
+
+Dan hati yang pernah terluka tidak kehilangan nilainya hanya karena pernah belajar tentang kehilangan.</p>
+      </div>
+      <br/>
+      <p>Dan bagi penulis, <span class="highlight" style="color: var(--pink-300);">bunga ini tetap menjadi salah satu bunga terindah</span> yang pernah ditemukan di dalam hutan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 12: KESIMPULAN
+     ====================================================== -->
+<section id="kesimpulan">
+  <div class="stars-bg" id="stars-kesimpulan"></div>
+  <!-- Ornamen bunga kesimpulan -->
+  <span class="bloom" style="top:6%; left:3%; font-size:42px; animation-duration:7s; animation-delay:0s; opacity:0.4; filter:brightness(0.6) saturate(0.7);">🌹</span>
+  <span class="bloom" style="top:18%; right:4%; font-size:28px; animation-duration:9s; animation-delay:1.5s; opacity:0.35; filter:brightness(0.5);">🌸</span>
+  <span class="bloom" style="bottom:8%; right:3%; font-size:36px; animation-duration:6s; animation-delay:0.5s; opacity:0.38; filter:brightness(0.55);">🌷</span>
+  <span class="bloom" style="bottom:20%; left:5%; font-size:20px; animation-duration:8s; animation-delay:2.5s; opacity:0.3;">✿</span>
+  <span class="bloom" style="top:50%; left:1%; font-size:16px; animation-duration:11s; animation-delay:4s; opacity:0.25;">🌺</span>
+  <div class="container" style="text-align: center;">
+    <span class="section-label">Section IX — Kesimpulan</span>
+    <h2 class="section-title">Sebelum Senja Tiba</h2>
+    <div class="body-text" style="max-width: 560px; margin: 0 auto;">
+      <p>Setelah perjalanan yang cukup panjang, penulis akhirnya memahami bahwa keberanian bukanlah tentang menemukan bunga terbaik di dalam hutan.</p>
+      <br/>
+      <p>Keberanian adalah tentang <span class="highlight" style="color: var(--pink-300);">berhenti mencari ketika hati telah menemukan alasan untuk menetap.</span></p>
+      <br/>
+      <p>Dan sebelum senja tiba di penghujung hutan bunga, penulis ingin mengambil satu keputusan.</p>
+    </div>
+
+    <div class="love-declaration">
+      <span class="heart-big">❤️</span><br/>
+      Aku memilihmu.
+    </div>
+
+    <div style="margin-top: 48px;">
+      <a href="#persetujuan" class="btn-primary" style="margin: 0 auto;">
+        Lanjut ke Halaman Persetujuan →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     SECTION 13: HALAMAN PERSETUJUAN
+     ====================================================== -->
+<section id="persetujuan">
+  <div class="container">
+    <span class="section-label">Halaman Persetujuan</span>
+    <h2 class="section-title" style="text-align: center; margin-bottom: 8px;">Keputusan Ada di Tanganmu</h2>
+    <p class="body-text" style="text-align:center; margin-bottom: 40px; font-size: 0.95rem;">
+      Setelah membaca seluruh proposal ini dengan seksama...
+    </p>
+
+    <div class="approval-card anim-fade">
+      <div id="approval-form">
+        <div class="approval-title">
+          📋 Apakah proposal ini layak dilanjutkan ke tahap penelitian berikutnya?
+        </div>
+
+        <div class="choice-list">
+          <button class="choice-btn" id="choice-1" onclick="selectChoice(this, 'accepted')" role="radio" aria-checked="false">
+            <div class="radio-dot"></div>
+            <span>🔘 Diterima</span>
+          </button>
+          <button class="choice-btn" id="choice-2" onclick="selectChoice(this, 'coffee')" role="radio" aria-checked="false">
+            <div class="radio-dot"></div>
+            <span>☕ Perlu Diskusi Sambil Minum Kopi</span>
+          </button>
+          <button class="choice-btn" id="choice-3" onclick="selectChoice(this, 'rejected')" role="radio" aria-checked="false">
+            <div class="radio-dot"></div>
+            <span>🌅 Ditolak</span>
+          </button>
+        </div>
+
+        <button class="btn-submit" onclick="submitApproval()" id="submit-btn">
+          Kirim Keputusan
+        </button>
+
+        <p style="margin-top: 16px; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6;">
+          💬 Apapun pilihanmu, kamu akan diarahkan ke WhatsApp<br/>untuk melanjutkan percakapan secara langsung.
+        </p>
+      </div>
+
+      <div class="response-msg" id="response-msg">
+        <div class="response-emoji" id="response-emoji">🌸</div>
+        <div class="response-title" id="response-title">Terima kasih</div>
+        <p class="response-text" id="response-text">Apapun jawabanmu, terima kasih sudah mau membaca hingga akhir.</p>
+        <p style="margin-top: 20px; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--muted);">Mengarahkan ke WhatsApp dalam <span id="countdown">3</span> detik...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Dibuat dengan segenap keberanian &nbsp;<span class="footer-heart">❤</span>&nbsp; 2026</p>
+  <p style="margin-top: 8px; opacity: 0.4; font-size: 11px;">Proposal Interaktif · Sebelum Senja di Hutan Bunga</p>
+</footer>
+
+<script>
+  /* ============================================================
+     PETALS
+     ============================================================ */
+  const petalCanvas = document.getElementById('petal-canvas');
+  const PETAL_COUNT = 18;
+
+  function createPetal() {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    const size = Math.random() * 12 + 8;
+    el.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}vw;
+      animation-duration: ${Math.random() * 8 + 7}s;
+      animation-delay: ${Math.random() * 10}s;
+      opacity: 0;
+      border-radius: ${Math.random() > 0.5 ? '50% 0 50% 0' : '50% 50% 0 50%'};
+    `;
+    petalCanvas.appendChild(el);
+  }
+
+  for (let i = 0; i < PETAL_COUNT; i++) createPetal();
+
+  /* ============================================================
+     SCROLL PROGRESS
+     ============================================================ */
+  const progressBar = document.getElementById('scroll-progress');
+  window.addEventListener('scroll', () => {
+    const scrollTop = document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+  }, { passive: true });
+
+  /* ============================================================
+     SCROLL ANIMATION (IntersectionObserver)
+     ============================================================ */
+  const animTargets = document.querySelectorAll(
+    '.section-label, h2.section-title, .body-text, .divider, ' +
+    '.anim-fade, .finding-card, .reason-item, .timeline-item, ' +
+    '.emotional-line, .love-declaration'
+  );
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  animTargets.forEach(el => observer.observe(el));
+
+  /* ============================================================
+     STAR PARTICLES for dark sections
+     ============================================================ */
+  function createStars(containerId, count = 30) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    for (let i = 0; i < count; i++) {
+      const star = document.createElement('div');
+      star.className = 'star-particle';
+      const size = Math.random() * 2.5 + 0.5;
+      star.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        top: ${Math.random() * 100}%;
+        left: ${Math.random() * 100}%;
+        animation-duration: ${Math.random() * 3 + 2}s;
+        animation-delay: ${Math.random() * 4}s;
+      `;
+      container.appendChild(star);
+    }
+  }
+  createStars('stars-kapal', 35);
+  createStars('stars-musim', 30);
+  createStars('stars-bunga', 35);
+  createStars('stars-kesimpulan', 50);
+
+  /* ============================================================
+     MUSIC PLAYER
+     ============================================================ */
+  const musicBtn = document.getElementById('music-btn');
+  const bgMusic  = document.getElementById('bg-music');
+  let musicStarted = false;
+
+  bgMusic.volume = 0.35;
+
+  function toggleMusic() {
+    if (bgMusic.paused) {
+      bgMusic.play().then(() => {
+        musicStarted = true;
+        musicBtn.textContent = '🎶';
+        musicBtn.classList.add('playing');
+        removeAutoplayListeners();
+      }).catch(() => {
+        musicBtn.textContent = '🎵';
+      });
+    } else {
+      bgMusic.pause();
+      musicBtn.textContent = '🎵';
+      musicBtn.classList.remove('playing');
+    }
+  }
+
+  musicBtn.addEventListener('click', toggleMusic);
+
+  // Try autoplay on user interaction or scroll
+  function tryAutoplay(event) {
+    if (musicStarted) return;
+
+    bgMusic.play()
+      .then(() => {
+        musicStarted = true;
+        musicBtn.textContent = '🎶';
+        musicBtn.classList.add('playing');
+        removeAutoplayListeners();
+      })
+      .catch((error) => {
+        console.log(`Autoplay prevented on ${event ? event.type : 'interaction'}. Waiting for real user interaction.`);
+        // Remove scroll listener if it fails to avoid spamming errors on every scroll
+        if (event && event.type === 'scroll') {
+          window.removeEventListener('scroll', tryAutoplay);
+        }
+      });
+  }
+
+  // Register multiple listeners to catch any initial user interaction
+  window.addEventListener('scroll', tryAutoplay, { passive: true });
+  document.addEventListener('click', tryAutoplay, { passive: true });
+  document.addEventListener('touchstart', tryAutoplay, { passive: true });
+  document.addEventListener('touchend', tryAutoplay, { passive: true });
+  document.addEventListener('keydown', tryAutoplay, { passive: true });
+
+  function removeAutoplayListeners() {
+    window.removeEventListener('scroll', tryAutoplay);
+    document.removeEventListener('click', tryAutoplay);
+    document.removeEventListener('touchstart', tryAutoplay);
+    document.removeEventListener('touchend', tryAutoplay);
+    document.removeEventListener('keydown', tryAutoplay);
+  }
+
+  /* ============================================================
+     APPROVAL INTERACTION
+     ============================================================ */
+  let selectedChoice = null;
+
+  const responses = {
+    accepted: {
+      emoji: '🌸💕',
+      title: 'Proposal Diterima!',
+      text: 'Terima kasih sudah mengambil keputusan yang sama beraninya. Ini bukan akhir dari cerita — ini adalah awal dari babak yang paling indah.',
+    },
+    coffee: {
+      emoji: '☕✨',
+      title: 'Baik, Kita Diskusikan.',
+      text: 'Penulis sudah siap. Kapan pun, di mana pun, secangkir kopi dan percakapan yang jujur selalu lebih dari cukup untuk memulai segalanya.',
+    },
+    rejected: {
+      emoji: '🍂🕊️',
+      title: 'Keputusan Dihormati.',
+      text: 'Terima kasih atas jawaban jujurmu. Penulis sangat menghargai keputusan ini dan berharap perjalananmu selalu dipenuhi bunga yang indah.',
+    },
+  };
+
+  function selectChoice(btn, value) {
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      b.classList.remove('selected');
+      b.setAttribute('aria-checked', 'false');
+    });
+    btn.classList.add('selected');
+    btn.setAttribute('aria-checked', 'true');
+    selectedChoice = value;
+  }
+
+  const WA_NUMBER = '6282134885973';
+  const WA_MESSAGES = {
+    accepted: 'Halo, aku sudah membaca proposalnya... dan jawabannya: Diterima. 🌸',
+    coffee:   'Halo, aku sudah membaca proposalnya. Kayaknya kita perlu ngobrol sambil minum kopi dulu. ☕',
+    rejected: 'Halo, terima kasih atas proposal yang telah diberikan. Mohon maaf, keputusanku adalah Ditolak. 🕊️',
+  };
+
+  function submitApproval() {
+    if (!selectedChoice) {
+      alert('Silakan pilih salah satu pilihan terlebih dahulu 🌸');
+      return;
+    }
+    const data = responses[selectedChoice];
+    document.getElementById('approval-form').style.display = 'none';
+    const msg = document.getElementById('response-msg');
+    document.getElementById('response-emoji').textContent = data.emoji;
+    document.getElementById('response-title').textContent = data.title;
+    document.getElementById('response-text').textContent  = data.text;
+    msg.classList.add('show');
+
+    // Petal burst
+    for (let i = 0; i < 12; i++) createPetal();
+
+    // Countdown & redirect to WhatsApp
+    let count = 3;
+    const countEl = document.getElementById('countdown');
+    const timer = setInterval(() => {
+      count--;
+      if (countEl) countEl.textContent = count;
+      if (count <= 0) {
+        clearInterval(timer);
+        const waMsg = encodeURIComponent(WA_MESSAGES[selectedChoice] || '');
+        window.open(`https://wa.me/${WA_NUMBER}?text=${waMsg}`, '_blank');
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
